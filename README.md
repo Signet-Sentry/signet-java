@@ -7,7 +7,7 @@ verify webhooks. No dependencies (it uses `java.net.http`). Keep your secret key
 <dependency>
   <groupId>com.signetsentry</groupId>
   <artifactId>signet</artifactId>
-  <version>2.2.0</version>
+  <version>2.3.0</version>
 </dependency>
 ```
 
@@ -62,10 +62,11 @@ Errors are `SignetException` with `status()`, `code()`, `getMessage()`, `request
 
 For the other operations in the API reference use `request` (new in 2.2.0): `signet.request("GET", "/v1/usage")`. It takes the method, a
 path that begins with `/v1/` and, if the call has one, a body as a `Map` under the API's names, with the same retries, time limit,
-`Idempotency-Key` and errors. It sends and reads JSON, not files (a photo, a PDF, CSV).
+`Idempotency-Key` and errors. It sends and reads JSON, not files (a photo, a PDF, CSV). Session Lock, Caller Check, Seller Check and in-store
+pickup are such calls: `signet.request("POST", "/v1/pickups", Map.of("order_id", "1001", "name", "Sam Rivera"))`.
 
 What `Signet.getResult()` returns on the page opens with `Signet.openResult(sealed, System.getenv("SIGNET_RESULT_KEY"), sessionId)`:
 the same answer as `assess` (a `Map`), or `null` when the key, the session or its age (two minutes at most) does not match. Pass a
 `List` of keys while a rotation waits, and accept each session id once.
 
-MIT License.
+[License](https://github.com/Signet-Sentry/signet-java/blob/main/LICENSE)
