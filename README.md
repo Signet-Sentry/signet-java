@@ -7,7 +7,7 @@ verify webhooks. No dependencies (it uses `java.net.http`). Keep your secret key
 <dependency>
   <groupId>com.signetsentry</groupId>
   <artifactId>signet</artifactId>
-  <version>2.3.0</version>
+  <version>2.4.0</version>
 </dependency>
 ```
 
