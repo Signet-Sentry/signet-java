@@ -1,13 +1,13 @@
 # com.signetsentry:signet
 
-The Signet server SDK for Java 17+: assess a session, read and search sessions, run workflows, ID verifications and photo proofs, and
-verify webhooks. No dependencies (it uses `java.net.http`). Keep your secret key (`sk_live_...`) on the server.
+The Signet server SDK for Java 17+: a method for every call in the API reference, and webhook verification. No dependencies (it uses
+`java.net.http`). Keep your secret key (`sk_live_...`) on the server.
 
 ```xml
 <dependency>
   <groupId>com.signetsentry</groupId>
   <artifactId>signet</artifactId>
-  <version>2.4.0</version>
+  <version>2.5.0</version>
 </dependency>
 ```
 
@@ -42,6 +42,12 @@ Map<String, Object> result = signet.workflowRun("wf_...", (String) run.get("id")
 Map<String, Object> idCheck = signet.createVerification(Map.of("assuranceLevel", 2));   // signet.verification(id)
 Map<String, Object> proof = signet.createPhotoProof(Map.of("reference", "order-1001"));   // signet.photoProof(id)
 
+// Every other call has its method too (new in 2.5.0): filters and inputs are maps, a file is byte[].
+Map<String, Object> customers = signet.customers(Map.of("dueForReview", true, "limit", 50));
+Map<String, Object> bank = signet.checkBank(Map.of("routingNumber", "021000021", "accountNumber", "1234567890"));
+byte[] pdf = signet.verificationRecord((String) idCheck.get("id"));
+Map<String, Object> password = signet.checkPassword(newPassword);   // password.get("leaked"); only the first 5 characters of its SHA-1 hash are sent
+
 // A webhook: check the X-Signet-Signature header against the raw body before you parse it.
 if (!Signet.verifyWebhook(rawBody, signatureHeader, System.getenv("SIGNET_WEBHOOK_SECRET"))) return ResponseEntity.badRequest().build();
 ```
@@ -60,10 +66,10 @@ Errors are `SignetException` with `status()`, `code()`, `getMessage()`, `request
 `timeout` or `network_error` when the API was not reached). A call is tried again, twice by default, when that is safe: no answer, a
 5xx, or a 429 with `Retry-After`. Never another 4xx. Every POST carries an `Idempotency-Key`, the same on each try.
 
-For the other operations in the API reference use `request` (new in 2.2.0): `signet.request("GET", "/v1/usage")`. It takes the method, a
-path that begins with `/v1/` and, if the call has one, a body as a `Map` under the API's names, with the same retries, time limit,
-`Idempotency-Key` and errors. It sends and reads JSON, not files (a photo, a PDF, CSV). Session Lock, Caller Check, Seller Check and in-store
-pickup are such calls: `signet.request("POST", "/v1/pickups", Map.of("order_id", "1001", "name", "Sam Rivera"))`.
+In the update and set methods a `null` value clears the field; elsewhere it is left out.
+
+`request` makes a call by its path: `signet.request("GET", "/v1/usage")`. It takes the method, a path that begins with `/v1/` and, if the
+call has one, a body as a `Map` under the API's names, with the same retries, time limit, `Idempotency-Key` and errors, and reads JSON answers.
 
 What `Signet.getResult()` returns on the page opens with `Signet.openResult(sealed, System.getenv("SIGNET_RESULT_KEY"), sessionId)`:
 the same answer as `assess` (a `Map`), or `null` when the key, the session or its age (two minutes at most) does not match. Pass a
