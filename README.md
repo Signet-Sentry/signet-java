@@ -7,7 +7,7 @@ The Signet server SDK for Java 17+: a method for every call in the API reference
 <dependency>
   <groupId>com.signetsentry</groupId>
   <artifactId>signet</artifactId>
-  <version>2.5.0</version>
+  <version>2.6.0</version>
 </dependency>
 ```
 
@@ -52,8 +52,9 @@ Map<String, Object> password = signet.checkPassword(newPassword);   // password.
 if (!Signet.verifyWebhook(rawBody, signatureHeader, System.getenv("SIGNET_WEBHOOK_SECRET"))) return ResponseEntity.badRequest().build();
 ```
 
-`check` takes the session ID from the `X-Signet-Session` header or the form's `signet_session_id` and waits 5 seconds at most. With no session ID or
-no answer, `decision` is `"allow"` or the `fallback` in the map, `checked` is false, `error` says why and the `com.signetsentry` logger gets a
+`check` takes the session ID from the `X-Signet-Session` header or the form's `signet_session_id` and waits 5 seconds at most. A request without a session
+ID, or with one Signet does not know, is judged by what is left of it ([No session ID?](https://signetsentry.com/guide/integration#no-session)).
+With no answer, `decision` is `"allow"` or the `fallback` in the map, `checked` is false, `error` says why and the `com.signetsentry` logger gets a
 warning. A session ID from a JSON body goes in the map as `sessionId`. `assess(Map.of("sessionId", ...))` asks the same and throws when there is
 no answer.
 
